@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎣 Fishing Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Quicksand',sans-serif;overflow:hidden;background:#0a0a2e;width:100vw;height:100vh}
+canvas{display:block;width:100vw;height:100vh}
+video#wc{position:fixed;bottom:10px;right:10px;width:150px;height:112px;border-radius:12px;border:2px solid rgba(255,255,255,0.2);z-index:100;transform:scaleX(-1);object-fit:cover;box-shadow:0 4px 18px rgba(0,0,0,0.5);background:#111}
+
+/* ═══ START SCREEN ═══ */
+#SS{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:clamp(20px,4vh,50px);overflow-y:auto;background:linear-gradient(180deg,#0b1628 0%,#1a3a5c 40%,#2d6a8a 70%,#d4735e 92%,#edc373 100%);transition:opacity 1s}
+#SS.hidden{opacity:0;pointer-events:none}
+#SS h1{font-family:'Fredoka One',cursive;font-size:clamp(2rem,5vw,3.5rem);color:#fff;text-shadow:0 4px 25px rgba(0,0,0,0.5);margin-bottom:3px;animation:bob 3s ease-in-out infinite}
+#SS .sub{font-family:'Fredoka One',cursive;font-size:clamp(0.85rem,1.8vw,1.2rem);color:#f9ca24;margin-bottom:14px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bx{background:rgba(0,0,0,0.35);border-radius:14px;padding:14px 20px;margin:0 12px 12px;max-width:500px;width:90%}
+.bx .bt{font-size:0.9rem;color:#f9ca24;font-weight:700;text-align:center;margin-bottom:6px}
+.bx .r{margin:7px 0;font-size:clamp(0.78rem,1.5vw,0.88rem);color:rgba(255,255,255,0.8);display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.bx .n{min-width:24px;height:24px;border-radius:50%;background:#f9ca24;color:#1a1a4e;text-align:center;line-height:24px;font-weight:700;font-size:0.75rem;flex-shrink:0}
+.bx strong{color:#f9ca24}
+.fg{font-size:clamp(0.7rem,1.3vw,0.78rem);color:rgba(255,255,255,0.6);line-height:1.6;display:grid;grid-template-columns:1fr 1fr;gap:1px 12px}
+.tip{font-size:0.75rem;color:rgba(255,255,255,0.5);text-align:center;line-height:1.5}
+.tip strong{color:#4bcffa}
+.sb{font-family:'Fredoka One',cursive;font-size:1.2rem;padding:14px 45px;border:none;border-radius:50px;background:linear-gradient(135deg,#f9ca24,#e77f67);color:#1a1a4e;cursor:pointer;box-shadow:0 5px 22px rgba(249,202,36,0.4);transition:all 0.3s;margin:10px 0 20px}
+.sb:hover{transform:translateY(-2px) scale(1.04)}
+
+/* ═══ HUD ═══ */
+#hud{position:fixed;top:0;left:0;right:0;z-index:50;display:none;justify-content:space-between;padding:10px 16px;pointer-events:none}
+.hp{background:rgba(10,20,50,0.7);backdrop-filter:blur(8px);border-radius:12px;padding:8px 14px;border:1px solid rgba(255,255,255,0.08)}
+.hl{font-size:0.5rem;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,0.4)}
+.hv{font-family:'Fredoka One',cursive;font-size:1.4rem;color:#f9ca24}
+.hv.b{color:#4bcffa}
+.bd{display:flex;gap:2px;margin-top:3px;flex-wrap:wrap;max-width:170px}
+.bf{font-size:0.9rem;animation:bp 0.4s}
+@keyframes bp{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* Center hint */
+#bh{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);z-index:55;pointer-events:none;text-align:center;transition:opacity 0.5s}
+#bh .i{font-size:3rem;margin-bottom:6px;animation:pl 1.5s ease-in-out infinite}
+#bh .t{font-family:'Fredoka One',cursive;font-size:clamp(1.1rem,2.5vw,1.6rem);color:#fff;text-shadow:0 3px 12px rgba(0,0,0,0.7)}
+#bh .s{font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:4px}
+@keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+#bf{position:fixed;inset:0;z-index:45;pointer-events:none;background:rgba(255,50,50,0.3);opacity:0;transition:opacity 0.1s}
+#bf.on{opacity:1}
+
+#pp{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:150;pointer-events:none;font-family:'Fredoka One',cursive;text-align:center;transition:transform 0.5s cubic-bezier(0.175,0.885,0.32,1.275),opacity 0.5s;opacity:0;background:rgba(0,0,0,0.6);border-radius:22px;padding:22px 38px;backdrop-filter:blur(10px);border:2px solid rgba(249,202,36,0.3)}
+#pp.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+#pp .pn{font-size:1.8rem;color:#f9ca24}
+#pp .pt{font-size:1rem;color:#4bcffa;margin-top:4px}
+#pp .pw{font-size:0.75rem;color:rgba(255,255,255,0.4);margin-top:2px}
+
+#pw{position:fixed;bottom:50px;left:50%;transform:translateX(-50%);z-index:60;display:none;text-align:center}
+#pb{width:200px;height:14px;background:rgba(0,0,0,0.5);border-radius:10px;border:2px solid rgba(255,255,255,0.2);overflow:hidden}
+#pf{height:100%;width:0%;border-radius:8px;background:linear-gradient(90deg,#4caf50,#ffeb3b,#ff9800,#f44336)}
+#pl{font-family:'Fredoka One',cursive;font-size:0.65rem;color:rgba(255,255,255,0.4);margin-top:3px}
+
+#tw{position:fixed;bottom:50px;left:50%;transform:translateX(-50%);z-index:60;display:none;text-align:center}
+#tb{width:200px;height:14px;background:rgba(0,0,0,0.5);border-radius:10px;border:2px solid rgba(255,255,255,0.2);overflow:hidden}
+#tf{height:100%;width:0%;border-radius:8px;background:linear-gradient(90deg,#4caf50 0%,#4caf50 50%,#ffeb3b 75%,#f44336 100%)}
+#tl{font-family:'Fredoka One',cursive;font-size:0.65rem;color:rgba(255,255,255,0.4);margin-top:3px}
+
+#hs2{position:fixed;top:50%;right:16px;transform:translateY(-50%);z-index:60;pointer-events:none;text-align:center;background:rgba(0,0,0,0.45);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,0.1);transition:border-color 0.3s}
+#hs2.grab{border-color:rgba(249,202,36,0.5)}
+#hs2 .he{font-size:2.2rem}
+#hs2 .ht{font-size:0.6rem;color:rgba(255,255,255,0.45);margin-top:2px;font-weight:600}
+
+/* In-game rules panel */
+#rules{position:fixed;bottom:10px;left:10px;z-index:55;pointer-events:none;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);border-radius:14px;padding:12px 16px;border:1px solid rgba(255,255,255,0.1);max-width:260px;display:none}
+#rules .rt{font-family:'Fredoka One',cursive;font-size:0.7rem;color:#f9ca24;margin-bottom:6px;text-align:center}
+#rules .rr{font-size:0.68rem;color:rgba(255,255,255,0.7);line-height:1.6;margin:3px 0}
+#rules .rr b{color:#f9ca24}
+#rules .rr .em{font-size:0.85rem}
+
+#co{position:fixed;bottom:10px;right:10px;z-index:110;width:150px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#hs{font-size:0.55rem;color:rgba(255,255,255,0.3);text-align:center;width:100%}
+#cr{display:none;font-size:0.6rem;padding:3px 8px;border:1px solid rgba(255,255,255,0.2);border-radius:6px;background:rgba(249,202,36,0.15);color:#f9ca24;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- ═══════ START SCREEN WITH RULES ═══════ -->
+<div id="SS">
+  <h1>🎣 Fishing Simulator</h1>
+  <div class="sub">Hand Gesture Edition</div>
+
+  <div class="bx">
+    <div class="bt">📖 HOW TO PLAY</div>
+    <div class="r"><span class="n">1</span>✊ <strong>Close your fist</strong> to charge cast power — a bar fills up</div>
+    <div class="r"><span class="n">2</span>✋ <strong>Open hand</strong> to throw! The line flies out and splashes into the water</div>
+    <div class="r"><span class="n">3</span>🎣 <strong>Wait patiently</strong> — fish swim to your hook. When one bites, the bobber <strong>plunges underwater</strong> & the screen flashes red!</div>
+    <div class="r"><span class="n">4</span>✊ <strong>Close fist = GRAB & reel!</strong> Pull the fish in. ✋ Open hand to rest</div>
+    <div class="r"><span class="n">5</span>🎉 <strong>Keep reeling</strong> until the fish reaches you — <strong>CAUGHT!</strong></div>
+  </div>
+
+  <div class="bx">
+    <div class="bt">🐟 FISH GUIDE — Points & Rarity</div>
+    <div class="fg">
+      <span>🐠 Nemo — 10 pts ⭐</span><span>🐟 Dory — 20 pts ⭐⭐</span>
+      <span>🐠 Gill — 35 pts ⭐⭐</span><span>🐡 Bloat — 30 pts ⭐⭐</span>
+      <span>🪼 Pearl — 40 pts ⭐⭐⭐</span><span>🐴 Sheldon — 50 pts ⭐⭐⭐</span>
+      <span>🐢 Crush — 75 pts ⭐⭐⭐⭐</span><span>⭐ Peach — 100 pts 👑</span>
+    </div>
+  </div>
+
+  <div class="bx" style="padding:10px 16px">
+    <div class="tip">
+      💡 <strong>TIPS:</strong> Pump your fist — grab, release, grab, release — to keep tension low!<br>
+      Rarer fish swim deeper and are worth more points. Don't worry, the line is strong! 💪
+    </div>
+  </div>
+
+  <p style="font-size:0.7rem;color:rgba(255,255,255,0.25);margin-bottom:4px">🖱️ Mouse: click & hold = fist, release = open hand</p>
+  <button class="sb" onclick="startGame()">Start Fishing 🎣</button>
+</div>
+
+<canvas id="c"></canvas>
+<video id="wc" autoplay playsinline muted></video>
+<div id="co"><div id="hs">Waiting...</div><button id="cr" onclick="retryCam()">📷 Camera</button></div>
+<div id="hud">
+  <div class="hp"><div class="hl">Score</div><div class="hv" id="sV">0</div></div>
+  <div class="hp" style="text-align:center"><div class="hl">Bucket</div><div class="bd" id="bE"></div></div>
+  <div class="hp" style="text-align:right"><div class="hl">Caught</div><div class="hv b" id="cV">0</div></div>
+</div>
+<div id="bh"><div class="i" id="bhI"></div><div class="t" id="bhT"></div><div class="s" id="bhS"></div></div>
+<div id="bf"></div>
+<div id="pp"><div class="pn" id="pN"></div><div class="pt" id="pT"></div><div class="pw" id="pW"></div></div>
+<div id="pw"><div id="pb"><div id="pf"></div></div><div id="pl">Cast Power</div></div>
+<div id="tw"><div id="tb"><div id="tf"></div></div><div id="tl">Line Tension</div></div>
+<div id="hs2"><div class="he" id="hE">✋</div><div class="ht" id="hT">Open</div></div>
+
+<!-- IN-GAME RULES always visible -->
+<div id="rules">
+  <div class="rt">📖 HOW TO PLAY</div>
+  <div class="rr"><span class="em">✊</span> <b>Close fist</b> → charge cast / reel fish</div>
+  <div class="rr"><span class="em">✋</span> <b>Open hand</b> → throw line / rest tension</div>
+  <div class="rr"><span class="em">🎣</span> Wait for bobber to <b>plunge</b> (fish bites!)</div>
+  <div class="rr"><span class="em">✊</span> Then <b>grab to reel</b> the fish in!</div>
+  <div class="rr"><span class="em">💡</span> Pump: grab, release, grab, release</div>
+  <div class="rr" style="margin-top:6px;font-size:0.6rem;color:rgba(255,255,255,0.4);text-align:center">🐠10 🐟20 🐠35 🐡30 🪼40 🐴50 🐢75 ⭐100</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.min.js"></script>
+<script>
+const CV=document.getElementById('c'),X=CV.getContext('2d'),vid=document.getElementById('wc');
+let W,H,WY;
+function resize(){W=CV.width=innerWidth;H=CV.height=innerHeight;WY=H*0.44;}
+resize();addEventListener('resize',resize);
+const PI=Math.PI,P2=PI*2;
+function sa(x,y,r,a,b,c){X.arc(x,y,Math.max(0.01,Math.abs(r||0)),a||0,b||0,c);}
+function se(x,y,rx,ry,rot,a,b){X.ellipse(x,y,Math.max(0.01,Math.abs(rx||0)),Math.max(0.01,Math.abs(ry||0)),rot||0,a||0,b||0);}
+
+const G={on:false,t:0,dt:0,lt:0,score:0,caught:0,hx:0.5,hy:0.3,fist:false,hdet:false,sx:0.5,sy:0.3,wf:false};
+let ST='idle',sT=0,tension=0,fishDist=0,hkFish=null,castPow=0,bfT=0;
+const ROD={a:0,bX:0,bY:0,tX:0,tY:0,len:140,bend:0};
+const LN={hX:0,hY:0,tX:0,tY:0,cD:0,bY:0,bD:0,cT:0,hD:0};
+
+function updHUI(){
+  const e=document.getElementById('hs2'),em=document.getElementById('hE'),tx=document.getElementById('hT');
+  if(G.fist){em.textContent='✊';tx.textContent='GRAB';e.classList.add('grab');}
+  else{em.textContent='✋';tx.textContent='Open';e.classList.remove('grab');}
+}
+
+const SP=[
+  {name:'Nemo',pts:10,spd:1.0,sz:30,freq:0.30,emoji:'🐠',wt:'0.3kg',fight:0.4},
+  {name:'Dory',pts:20,spd:1.3,sz:32,freq:0.22,emoji:'🐟',wt:'0.8kg',fight:0.5},
+  {name:'Gill',pts:35,spd:0.9,sz:34,freq:0.12,emoji:'🐠',wt:'1.2kg',fight:0.6},
+  {name:'Bloat',pts:30,spd:0.6,sz:32,freq:0.10,emoji:'🐡',wt:'1.5kg',fight:0.4},
+  {name:'Pearl',pts:40,spd:0.5,sz:28,freq:0.08,emoji:'🪼',wt:'0.2kg',fight:0.3},
+  {name:'Sheldon',pts:50,spd:0.5,sz:26,freq:0.07,emoji:'🐴',wt:'0.1kg',fight:0.3},
+  {name:'Crush',pts:75,spd:0.7,sz:40,freq:0.06,emoji:'🐢',wt:'8.5kg',fight:0.5},
+  {name:'Peach',pts:100,spd:0.3,sz:24,freq:0.05,emoji:'⭐',wt:'0.4kg',fight:0.2},
+];
+let fishes=[],particles=[],ripples=[],bubbles=[];
+
+function spawnFish(){
+  let r=Math.random(),c=0,sp=SP[0];
+  for(const s of SP){c+=s.freq;if(r<=c){sp=s;break;}}
+  const d=Math.random()<0.5?1:-1;
+  fishes.push({...sp,x:d===1?-80:W+80,y:WY+60+Math.random()*(H-WY-140),dir:d,ph:Math.random()*6.28,alive:true,interested:false,biting:false,iT:0,aSpd:0});
+}
+
+// ═══ FISH DRAWING ═══
+function drawFB(x,y,s,d,t,b,c1,c2,c3,pat){
+  X.save();X.translate(x,y);X.scale(d,1);const z=s,tw=Math.sin(t*8+x*0.01)*0.2;
+  X.save();X.translate(-z*0.45,0);X.rotate(tw);X.beginPath();X.moveTo(0,0);X.bezierCurveTo(-z*0.2,-z*0.38,-z*0.5,-z*0.33,-z*0.4,0);X.bezierCurveTo(-z*0.5,z*0.33,-z*0.2,z*0.38,0,0);X.fillStyle=c3||c2;X.fill();X.restore();
+  X.beginPath();se(0,0,z*0.5,z*0.42,0,0,P2);const bg=X.createRadialGradient(-z*0.05,-z*0.08,z*0.05,0,0,z*0.5);bg.addColorStop(0,c1);bg.addColorStop(0.7,c2);X.fillStyle=bg;X.fill();
+  X.beginPath();se(-z*0.02,-z*0.12,z*0.3,z*0.18,0,0,P2);X.fillStyle='rgba(255,255,255,0.1)';X.fill();
+  if(pat==='nemo'){X.save();X.beginPath();se(0,0,z*0.5,z*0.42,0,0,P2);X.clip();[[-0.32,0.08],[0.02,0.1],[0.32,0.08]].forEach(([p,w])=>{X.fillStyle='rgba(0,0,0,0.5)';X.fillRect(z*p-z*w*0.7,-z*0.55,z*w*1.4,z*1.1);X.fillStyle='rgba(255,255,255,0.9)';X.fillRect(z*p-z*w*0.5,-z*0.55,z*w,z*1.1);});X.restore();}
+  else if(pat==='dory'){X.save();X.beginPath();se(0,0,z*0.5,z*0.42,0,0,P2);X.clip();X.beginPath();X.moveTo(z*0.3,-z*0.35);X.bezierCurveTo(z*0.05,-z*0.15,-z*0.2,-z*0.1,-z*0.35,-z*0.05);X.bezierCurveTo(-z*0.5,0,-z*0.5,z*0.15,-z*0.35,z*0.2);X.bezierCurveTo(-z*0.15,z*0.28,z*0.1,z*0.2,z*0.25,z*0.35);X.lineWidth=z*0.12;X.strokeStyle='rgba(10,10,30,0.6)';X.lineCap='round';X.stroke();X.restore();}
+  else if(pat==='stripe'){X.save();X.beginPath();se(0,0,z*0.5,z*0.42,0,0,P2);X.clip();[[-0.15,0.11],[0.12,0.09],[0.23,0.06]].forEach(([p,w])=>{X.fillStyle='rgba(0,0,0,0.6)';X.fillRect(z*p-z*w*0.5,-z*0.55,z*w,z*1.1);});X.restore();}
+  X.beginPath();X.moveTo(-z*0.12,-z*0.38);X.quadraticCurveTo(z*0.05,-z*0.68,z*0.2,-z*0.36);X.fillStyle=c2;X.globalAlpha=0.7;X.fill();X.globalAlpha=1;
+  X.save();X.translate(z*0.12,z*0.1);X.rotate(Math.sin(t*5)*0.25+0.35);X.beginPath();se(0,z*0.1,z*0.13,z*0.05,0.2,0,P2);X.fillStyle=c2;X.globalAlpha=0.6;X.fill();X.globalAlpha=1;X.restore();
+  const eR=z*0.13;X.beginPath();sa(z*0.22,-z*0.05,eR,0,P2);X.fillStyle='#fff';X.fill();X.strokeStyle='rgba(0,0,0,0.3)';X.lineWidth=1;X.stroke();
+  X.beginPath();sa(z*0.24,-z*0.05,eR*0.55,0,P2);X.fillStyle='#111';X.fill();
+  X.beginPath();sa(z*0.27,-z*0.08,eR*0.18,0,P2);X.fillStyle='rgba(255,255,255,0.9)';X.fill();
+  const mo=b?Math.abs(Math.sin(t*12))*3:0;X.beginPath();sa(z*0.43,z*0.05,Math.max(1,z*0.04+mo),0.3,PI-0.3);X.strokeStyle='rgba(0,0,0,0.4)';X.lineWidth=1.5;X.stroke();
+  X.restore();
+}
+
+function drawPuff(x,y,s,d,t,b){X.save();X.translate(x,y);X.scale(d,1);const z=s*1.1,pf=1+(b?Math.sin(t*8)*0.12:0);X.beginPath();sa(0,0,z*0.45*pf,0,P2);const bg=X.createRadialGradient(-z*0.08,-z*0.08,z*0.04,0,0,z*0.45*pf);bg.addColorStop(0,'#b8e986');bg.addColorStop(0.5,'#7cb342');bg.addColorStop(1,'#558b2f');X.fillStyle=bg;X.fill();for(let i=0;i<14;i++){const a=(i/14)*P2,r=z*0.45*pf;X.beginPath();X.moveTo(Math.cos(a)*r,Math.sin(a)*r);X.lineTo(Math.cos(a)*(r+z*0.06),Math.sin(a)*(r+z*0.06));X.strokeStyle='#33691e';X.lineWidth=1.5;X.lineCap='round';X.stroke();}[[-0.06,-0.13],[0.12,-0.1]].forEach(([ex,ey])=>{const eR=z*0.09;X.beginPath();sa(z*ex,z*ey,eR,0,P2);X.fillStyle='#fffde7';X.fill();X.beginPath();sa(z*ex+eR*0.15,z*ey,eR*0.5,0,P2);X.fillStyle='#000';X.fill();});X.restore();}
+
+function drawJel(x,y,s,d,t){X.save();X.translate(x,y);const z=s,pl=1+Math.sin(t*3)*0.08;X.beginPath();sa(0,0,z*0.35*pl,PI,0);X.quadraticCurveTo(z*0.35*pl,z*0.12,0,z*0.08);X.quadraticCurveTo(-z*0.35*pl,z*0.12,-z*0.35*pl,0);const dg=X.createRadialGradient(0,-z*0.08,z*0.04,0,0,z*0.35);dg.addColorStop(0,'rgba(255,182,193,0.7)');dg.addColorStop(1,'rgba(199,21,133,0.3)');X.fillStyle=dg;X.fill();for(let i=0;i<6;i++){const tx=-z*0.18+i*z*0.07,len=z*0.4+Math.sin(i*1.5)*z*0.1,w1=Math.sin(t*2+i*0.8)*z*0.1;X.beginPath();X.moveTo(tx,z*0.06);X.bezierCurveTo(tx+w1,z*0.06+len*0.4,tx-w1,z*0.06+len*0.7,tx+w1*0.5,z*0.06+len);X.strokeStyle=`rgba(219,112,147,${0.2+i*0.04})`;X.lineWidth=1.5;X.lineCap='round';X.stroke();}X.beginPath();sa(-z*0.07,-z*0.06,z*0.03,0,P2);X.fillStyle='#880e4f';X.fill();X.beginPath();sa(z*0.07,-z*0.06,z*0.03,0,P2);X.fillStyle='#880e4f';X.fill();X.restore();}
+
+function drawTurt(x,y,s,d,t){X.save();X.translate(x,y);X.scale(d,1);const z=s*1.1,fr=Math.sin(t*4)*0.25;X.save();X.translate(z*0.18,-z*0.16);X.rotate(fr);X.beginPath();se(z*0.08,-z*0.06,z*0.18,z*0.05,-0.3,0,P2);X.fillStyle='#689f38';X.fill();X.restore();X.save();X.translate(z*0.18,z*0.16);X.rotate(-fr);X.beginPath();se(z*0.08,z*0.06,z*0.18,z*0.05,0.3,0,P2);X.fillStyle='#689f38';X.fill();X.restore();X.beginPath();se(0,0,z*0.35,z*0.26,0,0,P2);const sg=X.createRadialGradient(-z*0.04,-z*0.04,z*0.04,0,0,z*0.35);sg.addColorStop(0,'#8bc34a');sg.addColorStop(0.5,'#689f38');sg.addColorStop(1,'#33691e');X.fillStyle=sg;X.fill();X.beginPath();se(z*0.38,0,z*0.1,z*0.08,0,0,P2);X.fillStyle='#7cb342';X.fill();const eR=z*0.04;X.beginPath();sa(z*0.42,-z*0.03,eR,0,P2);X.fillStyle='#fff';X.fill();X.beginPath();sa(z*0.43,-z*0.03,eR*0.5,0,P2);X.fillStyle='#000';X.fill();X.restore();}
+
+function drawStar(x,y,s,d,t){X.save();X.translate(x,y);X.rotate(Math.sin(t*0.5)*0.1);const z=s*0.75;for(let i=0;i<5;i++){const a=i*P2/5-PI/2,or=z*0.42;X.beginPath();X.moveTo(0,0);X.lineTo(Math.cos(a)*or,Math.sin(a)*or);X.lineTo(Math.cos((i+0.5)*P2/5-PI/2)*z*0.17,Math.sin((i+0.5)*P2/5-PI/2)*z*0.17);X.closePath();const ag=X.createLinearGradient(0,0,Math.cos(a)*or,Math.sin(a)*or);ag.addColorStop(0,'#ff7043');ag.addColorStop(1,'#bf360c');X.fillStyle=ag;X.fill();}X.beginPath();sa(-z*0.035,-z*0.07,z*0.025,0,P2);X.fillStyle='#3e2723';X.fill();X.beginPath();sa(z*0.035,-z*0.07,z*0.025,0,P2);X.fillStyle='#3e2723';X.fill();X.restore();}
+
+const DR={
+  Nemo:(x,y,s,d,t,b)=>drawFB(x,y,s,d,t,b,'#ff8c1a','#cc4400','#ff6600','nemo'),
+  Dory:(x,y,s,d,t,b)=>drawFB(x,y,s,d,t,b,'#4488ff','#0d47a1','#ffd700','dory'),
+  Gill:(x,y,s,d,t,b)=>drawFB(x,y,s,d,t,b,'#fffde7','#ffd700','#ffd700','stripe'),
+  Bloat:drawPuff,Pearl:drawJel,
+  Sheldon:(x,y,s,d,t,b)=>drawFB(x,y,s,d,t,b,'#ffd54f','#ff8f00','#ffb300',null),
+  Crush:drawTurt,Peach:drawStar,
+};
+
+// ═══ ENVIRONMENT ═══
+const stars=Array.from({length:55},()=>({x:Math.random(),y:Math.random()*0.4,sz:0.5+Math.random()*2,tw:Math.random()*6.28,sp:0.5+Math.random()*2}));
+function drawEnv(){
+  const g=X.createLinearGradient(0,0,0,WY);g.addColorStop(0,'#070720');g.addColorStop(0.3,'#151545');g.addColorStop(0.6,'#3a5a8a');g.addColorStop(0.8,'#d4735e');g.addColorStop(0.95,'#edc373');X.fillStyle=g;X.fillRect(0,0,W,WY+5);
+  const mx=W*0.12,my=H*0.1;X.beginPath();sa(mx,my,22,0,P2);X.fillStyle='#fffde7';X.fill();X.beginPath();sa(mx+7,my-4,17,0,P2);X.fillStyle='#070720';X.fill();
+  stars.forEach(s=>{const b=0.3+0.7*Math.abs(Math.sin(G.t*s.sp+s.tw));X.beginPath();sa(s.x*W,s.y*H,s.sz*b,0,P2);X.fillStyle=`rgba(255,255,240,${b*0.7})`;X.fill();});
+  const sy=H-45;X.beginPath();X.moveTo(0,sy);for(let x=0;x<=W;x+=15)X.lineTo(x,sy+Math.sin(x*0.025)*8+Math.sin(x*0.01+1)*5);X.lineTo(W,H);X.lineTo(0,H);X.closePath();const sg2=X.createLinearGradient(0,sy,0,H);sg2.addColorStop(0,'#8d6e3f');sg2.addColorStop(1,'#5c4219');X.fillStyle=sg2;X.fill();
+  for(let i=0;i<10;i++){const sx=W*(0.05+i*0.09),sh=25+Math.sin(i*2.1)*15,sw=Math.sin(G.t*0.7+i*0.8)*8;X.beginPath();X.moveTo(sx,sy);X.quadraticCurveTo(sx+sw*0.5,sy-sh*0.5,sx+sw,sy-sh);X.strokeStyle=`hsla(${120+i*5},50%,${30+i*2}%,0.4)`;X.lineWidth=3;X.lineCap='round';X.stroke();}
+  [[0.12,14,'#e91e63'],[0.38,11,'#ff5722'],[0.6,16,'#9c27b0'],[0.82,12,'#ff9800']].forEach(([px,h,col])=>{const cx=px*W;for(let b=0;b<3;b++){const ba=-0.2+b*0.2,bh=h*(0.7+b*0.1);X.beginPath();X.moveTo(cx,sy);X.quadraticCurveTo(cx+ba*8,sy-bh*0.5,cx+ba*12,sy-bh);X.strokeStyle=col;X.lineWidth=2.5;X.lineCap='round';X.stroke();}});
+  X.beginPath();X.moveTo(0,WY);for(let x=0;x<=W;x+=2)X.lineTo(x,WY+Math.sin(G.t*0.8+x*0.015)*4+Math.sin(G.t*1.3+x*0.025)*2.5+Math.sin(G.t*0.4+x*0.008)*3);X.lineTo(W,H);X.lineTo(0,H);X.closePath();
+  const wg=X.createLinearGradient(0,WY,0,H);wg.addColorStop(0,'rgba(25,118,175,0.88)');wg.addColorStop(0.2,'rgba(12,70,120,0.93)');wg.addColorStop(0.5,'rgba(6,35,65,0.96)');wg.addColorStop(1,'rgba(3,15,35,0.99)');X.fillStyle=wg;X.fill();
+  X.save();X.globalAlpha=0.1;for(let i=0;i<18;i++){const gx=((G.t*25+i*70)%(W+200))-100,gy=WY+Math.sin(G.t*0.6+i*0.8)*4;X.beginPath();se(gx,gy,25+Math.sin(G.t+i)*10,1.5,0,0,P2);X.fillStyle='#90caf9';X.fill();}X.restore();
+  if(Math.random()<0.03)bubbles.push({x:Math.random()*W,y:H+5,sz:1.5+Math.random()*3,sp:0.4+Math.random()*0.5,ph:Math.random()*6.28});
+  bubbles=bubbles.filter(b=>b.y>WY-10);bubbles.forEach(b=>{b.y-=b.sp;b.x+=Math.sin(G.t*2+b.ph)*0.3;X.beginPath();sa(b.x,b.y,b.sz,0,P2);X.strokeStyle='rgba(150,220,255,0.2)';X.lineWidth=0.7;X.stroke();});
+}
+
+// ═══ STATE MACHINE — EASY TENSION ═══
+function update(){
+  G.sx+=(G.hx-G.sx)*0.14;G.sy+=(G.hy-G.sy)*0.14;
+  ROD.bX=W*0.16;ROD.bY=WY-12;updHUI();
+  if(bfT>0){bfT-=G.dt;document.getElementById('bf').classList.toggle('on',bfT>0&&Math.sin(G.t*20)>0);}
+  else document.getElementById('bf').classList.remove('on');
+
+  switch(ST){
+    case'idle':
+      ROD.a=-0.55+Math.sin(G.t*0.5)*0.04;ROD.bend=0;castPow=0;
+      bH('✊','Close fist to charge cast!','');sP(false);sTE(false);
+      if(G.fist&&!G.wf){ST='charging';sT=0;castPow=0;sP(true);}break;
+    case'charging':
+      sT+=G.dt;castPow=Math.min(1,sT/1.8);
+      document.getElementById('pf').style.width=(castPow*100)+'%';
+      ROD.a=-0.55-0.35*castPow;ROD.bend=0;
+      bH('⚡',`Power: ${Math.round(castPow*100)}%`,'Open hand ✋ to cast!');
+      if(!G.fist){
+        const pw=Math.max(0.2,castPow);LN.cD=pw*W*0.5;LN.tX=ROD.bX+LN.cD*0.9+Math.random()*30;LN.tY=WY+40+Math.random()*100;LN.hD=LN.tY;LN.cT=0;ST='casting';sT=0;sP(false);
+      }break;
+    case'casting':
+      sT+=G.dt;LN.cT=Math.min(1,sT/0.6);ROD.a=-0.9+LN.cT*1.5;ROD.bend=Math.sin(LN.cT*PI)*6;
+      const cp=LN.cT;LN.hX=ROD.tX+(LN.tX-ROD.tX)*cp;LN.hY=ROD.tY+(WY-ROD.tY)*cp-Math.sin(cp*PI)*130*(LN.cD/(W*0.5));
+      bH('','','');
+      if(LN.cT>=1){for(let i=0;i<18;i++){const a=-PI*0.1-Math.random()*PI*0.8;particles.push({x:LN.tX,y:WY,vx:Math.cos(a)*3*(Math.random()+0.5),vy:Math.sin(a)*4*(Math.random()+0.5),life:1,dc:0.02,sz:2+Math.random()*3,col:'#7ec8e3'});}ripples.push({x:LN.tX,y:WY,r:0,life:1});LN.hX=LN.tX;LN.hY=LN.hD;LN.bY=0;LN.bD=0;ST='sinking';sT=0;}break;
+    case'sinking':
+      sT+=G.dt;const skP=Math.min(1,sT/0.8);LN.hY=WY+(LN.hD-WY)*skP;ROD.a=0.12+Math.sin(G.t*0.3)*0.03;ROD.bend=0;LN.bD=0;LN.bY=Math.sin(G.t*2)*3;
+      if(skP>=1){ST='waiting';sT=0;}bH('🎣','Hook sinking...','');break;
+    case'waiting':
+      sT+=G.dt;ROD.a=0.12+Math.sin(G.t*0.3)*0.03;ROD.bend=0;LN.bY=Math.sin(G.t*2)*3;LN.bD*=0.9;
+      if(sT<3)bH('🎣','Waiting for a bite...','Be patient...');else bH('','','');
+      if(sT>1.5&&Math.random()<0.01){let cl=null,cd=Infinity;fishes.forEach(f=>{if(!f.alive||f.interested)return;const d=Math.hypot(f.x-LN.hX,f.y-LN.hY);if(d<250&&d<cd){cd=d;cl=f;}});if(cl){cl.interested=true;cl.aSpd=cl.spd*0.5;cl.iT=0;}}
+      if(G.fist&&!G.wf&&sT>0.8){fishes.forEach(f=>{f.interested=false;f.biting=false;});ST='idle';sT=0;}break;
+    case'bite':
+      sT+=G.dt;LN.bD=40+Math.sin(G.t*14)*10;ROD.a=0.3+Math.sin(G.t*10)*0.12;ROD.bend=10+Math.sin(G.t*8)*5;bfT=0.5;
+      bH('🐟🔥','FISH ON!!','✊ Close fist to GRAB!');
+      if(sT>0.8){ST='hooked';sT=0;tension=5;fishDist=Math.hypot(LN.hX-ROD.tX,LN.hY-ROD.tY);sTE(true);}break;
+    case'hooked':
+      sT+=G.dt;
+      // ═══ SUPER EASY — line almost NEVER snaps ═══
+      const fight=(hkFish?hkFish.fight:0.3)*(0.8+Math.sin(G.t*3)*0.5);
+      tension+=fight*G.dt*2; // TINY fish pull
+      if(G.fist){fishDist-=120*G.dt;tension+=2*G.dt;} // barely any tension gain
+      else{tension-=60*G.dt;} // SUPER FAST drain — just let go briefly!
+      tension=Math.max(0,Math.min(100,tension));
+      document.getElementById('tf').style.width=tension+'%';
+      ROD.a=0.1+(tension/100)*0.5+Math.sin(G.t*7)*0.03;ROD.bend=tension*0.15+Math.sin(G.t*5)*2;
+      const tot=Math.max(1,Math.hypot(LN.tX-ROD.tX,LN.hD-ROD.tY));
+      const rat=Math.max(0,fishDist/tot);
+      LN.hX=ROD.tX+(LN.tX-ROD.tX)*rat+Math.sin(G.t*8)*3*(tension/100);
+      LN.hY=ROD.tY+(LN.hD-ROD.tY)*rat;LN.bD=Math.max(0,rat*20+Math.sin(G.t*10)*2);
+      if(hkFish){hkFish.x=LN.hX;hkFish.y=LN.hY;}
+      if(G.fist)bH('✊',`Reeling! Tension: ${Math.round(tension)}%`,'Open hand ✋ to rest');
+      else bH('✋',`Resting... Tension: ${Math.round(tension)}%`,'Close fist ✊ to reel!');
+      if(tension>=100){ST='escaped';sT=0;sTE(false);if(hkFish){hkFish.alive=false;hkFish=null;}for(let i=0;i<12;i++)particles.push({x:ROD.tX,y:ROD.tY,vx:(Math.random()-0.5)*5,vy:-Math.random()*3,life:1,dc:0.02,sz:1+Math.random()*2,col:'#fff'});}
+      if(fishDist<=15)compCatch();break;
+    case'caught':sT+=G.dt;ROD.a+=(-0.55-ROD.a)*0.05;ROD.bend*=0.93;if(sT>2.5){ST='idle';sT=0;}break;
+    case'escaped':sT+=G.dt;ROD.a+=(-0.55-ROD.a)*0.05;ROD.bend*=0.93;bH('💥','Line Snapped!','Close fist ✊ to try again');if(G.fist&&!G.wf&&sT>1){ST='idle';sT=0;}if(sT>3){ST='idle';sT=0;}break;
+  }
+  ROD.tX=ROD.bX+Math.cos(ROD.a)*ROD.len;ROD.tY=ROD.bY+Math.sin(ROD.a)*ROD.len;
+}
+
+// ═══ DRAW ROD ═══
+function drawRL(){
+  const bx=ROD.bX,by=ROD.bY,tx=ROD.tX,ty=ROD.tY,bend=ROD.bend||0;
+  const mx=(bx+tx)/2+bend*0.5,my=(by+ty)/2+bend*1.5;
+  X.save();X.globalAlpha=0.1;X.beginPath();X.moveTo(bx+3,by+3);X.quadraticCurveTo(mx+3,my+3,tx+3,ty+3);X.strokeStyle='#000';X.lineWidth=7;X.lineCap='round';X.stroke();X.restore();
+  X.beginPath();X.moveTo(bx,by);X.quadraticCurveTo(mx,my,tx,ty);const rg=X.createLinearGradient(bx,by,tx,ty);rg.addColorStop(0,'#3e2510');rg.addColorStop(0.15,'#6d4020');rg.addColorStop(0.4,'#8b5e3c');rg.addColorStop(0.7,'#a0724e');rg.addColorStop(1,'#c49a6c');X.strokeStyle=rg;X.lineWidth=6;X.lineCap='round';X.stroke();
+  X.beginPath();X.moveTo((mx+tx)/2,(my+ty)/2);X.lineTo(tx,ty);X.strokeStyle='#c49a6c';X.lineWidth=3;X.lineCap='round';X.stroke();
+  for(let i=0.15;i<1;i+=0.2){const t2=i,n=1-t2;const gx=n*n*bx+2*n*t2*mx+t2*t2*tx,gy=n*n*by+2*n*t2*my+t2*t2*ty;X.beginPath();sa(gx,gy,2.5,0,P2);X.fillStyle='#daa520';X.fill();}
+  X.save();const ga=Math.atan2(ty-by,tx-bx);X.translate(bx,by);X.rotate(ga);X.fillStyle='#d2b48c';X.fillRect(-28,-5,28,10);X.restore();
+  X.beginPath();sa(bx+8,by+20,9,0,P2);X.fillStyle='#555';X.fill();X.strokeStyle='#777';X.lineWidth=1.5;X.stroke();
+  const ra=G.t*(G.fist&&ST==='hooked'?14:0);X.beginPath();sa(bx+8+Math.cos(ra)*7,by+20+Math.sin(ra)*7,3,0,P2);X.fillStyle='#ccc';X.fill();
+  X.save();X.globalAlpha=0.5;X.beginPath();sa(ROD.bX-4,ROD.bY-32,9,0,P2);X.fillStyle='#1a1a1a';X.fill();X.beginPath();X.moveTo(ROD.bX-4,ROD.bY-23);X.lineTo(ROD.bX-14,ROD.bY+12);X.lineTo(ROD.bX+6,ROD.bY+12);X.closePath();X.fillStyle='#1a1a1a';X.fill();X.restore();
+  const showL=ST==='casting'||ST==='sinking'||ST==='waiting'||ST==='bite'||ST==='hooked';
+  if(showL){
+    const hx=LN.hX,hy=LN.hY,bobX=hx,bobSY=WY+LN.bY,bobDY=bobSY+LN.bD,bobS=ST!=='casting';
+    const lineEndY=bobS?bobDY:Math.min(hy,WY),sag=ST==='hooked'?15+tension*0.2:20;
+    X.save();X.beginPath();X.moveTo(tx,ty);X.quadraticCurveTo((tx+bobX)/2,Math.min(ty,lineEndY)+sag,bobX,lineEndY);X.strokeStyle=ST==='hooked'?`rgba(255,${Math.max(0,200-tension*2)},0,0.6)`:'rgba(200,225,245,0.4)';X.lineWidth=ST==='hooked'?2:1.2;X.stroke();X.restore();
+    if(bobS){
+      X.save();X.setLineDash([4,4]);X.beginPath();X.moveTo(bobX,bobDY);X.lineTo(hx,hy);X.strokeStyle='rgba(200,225,245,0.2)';X.lineWidth=0.8;X.stroke();X.setLineDash([]);X.restore();
+      const bSz=ST==='bite'?11:9;X.beginPath();X.moveTo(bobX,bobDY-bSz*1.4);X.lineTo(bobX,bobDY+bSz*0.8);X.strokeStyle='#666';X.lineWidth=2;X.stroke();
+      X.beginPath();sa(bobX,bobDY,bSz,0,P2);X.fillStyle='#d32f2f';X.fill();X.strokeStyle='#b71c1c';X.lineWidth=1;X.stroke();
+      X.beginPath();sa(bobX,bobDY-bSz*0.35,bSz*0.7,PI,0);X.fillStyle='#fff';X.fill();
+      if(LN.bD>5){X.save();X.globalAlpha=Math.min(0.4,LN.bD/30);for(let i=0;i<3;i++){X.beginPath();se(bobX,WY,8+i*6,2+i,0,0,P2);X.strokeStyle='rgba(255,255,255,0.3)';X.lineWidth=1;X.stroke();}X.restore();}
+      X.beginPath();sa(hx,hy,4,-0.5,PI+0.5,false);X.strokeStyle='rgba(170,170,170,0.6)';X.lineWidth=1.5;X.lineCap='round';X.stroke();
+      X.beginPath();sa(hx+2,hy+5,3,0,P2);X.fillStyle='rgba(200,100,50,0.5)';X.fill();
+      if(Math.random()<0.015)ripples.push({x:bobX,y:WY,r:0,life:0.4});
+    }
+  }
+  const hx2=G.sx*W,hy2=G.sy*H;X.save();const gl=16;const gg=X.createRadialGradient(hx2,hy2,0,hx2,hy2,gl*2);gg.addColorStop(0,G.fist?'rgba(249,202,36,0.25)':'rgba(255,255,255,0.1)');gg.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=gg;X.fillRect(hx2-gl*2,hy2-gl*2,gl*4,gl*4);X.font=`${gl*1.3}px Arial`;X.textAlign='center';X.textBaseline='middle';X.fillText(G.fist?'✊':'✋',hx2,Math.max(hy2-30,18));X.restore();
+}
+
+// ═══ FISH AI ═══
+function updF(){
+  fishes.forEach(f=>{
+    if(!f.alive||hkFish===f)return;
+    if(f.interested&&!f.biting){
+      const dx=LN.hX-f.x,dy=LN.hY-f.y,d=Math.hypot(dx,dy);
+      if(d>10){f.x+=(dx/d)*f.aSpd;f.y+=(dy/d)*f.aSpd;f.dir=dx>0?1:-1;}
+      if(d<18){f.biting=true;hkFish=f;ST='bite';sT=0;LN.bD=40;bfT=1;ripples.push({x:LN.hX,y:WY,r:0,life:1});for(let i=0;i<14;i++)particles.push({x:LN.hX,y:WY,vx:(Math.random()-0.5)*5,vy:-2-Math.random()*4,life:1,dc:0.022,sz:2+Math.random()*3,col:'#7ec8e3'});}
+      f.iT+=0.016;if(f.iT>7||(ST!=='waiting'&&ST!=='sinking')){f.interested=false;f.iT=0;}
+    }
+    if(!f.interested&&!f.biting){f.x+=f.dir*f.spd*0.6;if((f.dir===1&&f.x>W+100)||(f.dir===-1&&f.x<-100))f.alive=false;}
+  });
+  fishes=fishes.filter(f=>f.alive);if(fishes.length<8&&Math.random()<0.02)spawnFish();
+}
+
+function drawFA(){fishes.forEach(f=>{if(!f.alive)return;const sy=Math.sin(G.t*2+f.ph)*6;const fn=DR[f.name];if(fn)fn(f.x,f.y+sy,f.sz,f.dir,G.t,f.biting);if(f.interested&&!f.biting){X.font='bold 14px Quicksand';X.fillStyle='#f9ca24';X.textAlign='center';X.fillText('?',f.x,f.y-f.sz*0.8+Math.sin(G.t*8)*3);}});}
+
+function compCatch(){
+  const f=hkFish;if(!f)return;f.alive=false;G.score+=f.pts;G.caught++;ST='caught';sT=0;hkFish=null;tension=0;fishDist=0;sTE(false);LN.bD=0;
+  for(let i=0;i<40;i++){const a=(i/40)*P2;particles.push({x:ROD.tX,y:ROD.tY,vx:Math.cos(a)*(2+Math.random()*5),vy:Math.sin(a)*(2+Math.random()*5)-3,life:1,dc:0.013,sz:3+Math.random()*5,col:['#f9ca24','#ff8a65','#fff','#4fc3f7','#e91e63','#ab47bc'][i%6]});}
+  document.getElementById('sV').textContent=G.score;document.getElementById('cV').textContent=G.caught;
+  const fe=document.createElement('span');fe.className='bf';fe.textContent=f.emoji;document.getElementById('bE').appendChild(fe);
+  document.getElementById('pN').textContent=`🎣 ${f.name}!`;document.getElementById('pT').textContent=`+${f.pts} pts`;document.getElementById('pW').textContent=f.wt;
+  const pp=document.getElementById('pp');pp.classList.add('show');setTimeout(()=>pp.classList.remove('show'),2200);bH('🎉','Nice Catch!','');
+}
+
+function bH(i,t,s){const el=document.getElementById('bh');el.style.opacity=(t||i)?'1':'0';document.getElementById('bhI').textContent=i;document.getElementById('bhT').textContent=t;document.getElementById('bhS').textContent=s;}
+function sP(v){document.getElementById('pw').style.display=v?'block':'none';}
+function sTE(v){document.getElementById('tw').style.display=v?'block':'none';}
+function drawFx(){
+  ripples=ripples.filter(r=>r.life>0);ripples.forEach(r=>{r.r+=1.2;r.life-=0.016;X.beginPath();sa(r.x,r.y,r.r,0,P2);X.strokeStyle=`rgba(150,210,245,${r.life*0.35})`;X.lineWidth=1.5;X.stroke();});
+  particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.06;p.life-=p.dc;X.beginPath();sa(p.x,p.y,Math.max(0.1,p.sz*p.life),0,P2);X.globalAlpha=Math.max(0,p.life);X.fillStyle=p.col;X.fill();X.globalAlpha=1;});
+}
+
+// ═══ CAMERA — FIST DETECTION ═══
+async function setupCam(){
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}});vid.srcObject=s;await vid.play();
+  const h=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`});
+  h.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:0.6,minTrackingConfidence:0.5});h.onResults(onH);
+  new Camera(vid,{onFrame:async()=>{try{await h.send({image:vid})}catch(e){}},width:640,height:480}).start();
+  document.getElementById('hs').textContent='🖐️ Active';document.getElementById('cr').style.display='none';
+  }catch(e){document.getElementById('hs').textContent='🖱️ Mouse';document.getElementById('cr').style.display='block';vid.style.display='none';}
+  setupM();
+}
+function retryCam(){setupCam();}
+
+function onH(r){
+  if(r.multiHandLandmarks&&r.multiHandLandmarks.length>0){
+    const lm=r.multiHandLandmarks[0];G.hdet=true;G.hx=1-lm[0].x;G.hy=lm[0].y;
+    // FIST: all 4 fingertips below PIP joints + thumb tucked
+    const tips=[lm[8],lm[12],lm[16],lm[20]],pips=[lm[6],lm[10],lm[14],lm[18]];
+    let curled=0;for(let i=0;i<4;i++)if(tips[i].y>pips[i].y)curled++;
+    const thumbD=Math.hypot(lm[4].x-lm[5].x,lm[4].y-lm[5].y);
+    G.fist=curled>=3&&thumbD<0.07;
+    document.getElementById('hs').textContent=G.fist?'✊ Fist':'✋ Open';
+  }else{G.hdet=false;document.getElementById('hs').textContent='👀 Show hand';}
+}
+
+function setupM(){
+  CV.addEventListener('mousemove',e=>{if(!G.hdet){G.hx=e.clientX/W;G.hy=e.clientY/H;}});
+  CV.addEventListener('mousedown',()=>{if(!G.hdet)G.fist=true;});
+  CV.addEventListener('mouseup',()=>{if(!G.hdet)G.fist=false;});
+  CV.addEventListener('touchmove',e=>{e.preventDefault();if(!G.hdet){G.hx=e.touches[0].clientX/W;G.hy=e.touches[0].clientY/H;}},{passive:false});
+  CV.addEventListener('touchstart',e=>{e.preventDefault();if(!G.hdet){G.fist=true;G.hx=e.touches[0].clientX/W;G.hy=e.touches[0].clientY/H;}},{passive:false});
+  CV.addEventListener('touchend',()=>{if(!G.hdet)G.fist=false;});
+}
+
+function loop(ts){
+  const now=ts*0.001;G.dt=Math.min(0.05,now-G.lt);G.lt=now;G.t=now;
+  X.clearRect(0,0,W,H);drawEnv();
+  if(G.on){updF();update();drawFA();drawRL();drawFx();}
+  G.wf=G.fist;requestAnimationFrame(loop);
+}
+function startGame(){
+  document.getElementById('SS').classList.add('hidden');document.getElementById('hud').style.display='flex';document.getElementById('rules').style.display='block';
+  G.on=true;for(let i=0;i<7;i++)setTimeout(spawnFish,i*400);setupCam();
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
